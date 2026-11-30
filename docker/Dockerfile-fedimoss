@@ -108,5 +108,10 @@ RUN --mount=type=cache,target=/root/.cargo/registry \
     && bash /workspace/ktransformers/install.sh \
     && pip install mooncake-transfer-engine-cuda13 nvidia-nccl-cu13==2.31.2
 
+
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
 # 默认进入 bash
 CMD ["/bin/bash"]
