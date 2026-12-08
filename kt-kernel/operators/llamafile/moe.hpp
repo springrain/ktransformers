@@ -512,7 +512,7 @@ class LLAMA_MOE_TP {
                 config_.hidden_size / ggml_blck_size((ggml_type)config_.gate_type), gate_output_ptr, config_.m_block, 0,
                 1, GGML_TASK_TYPE_COMPUTE, (ggml_type)config_.gate_type,
                 kt_effective_vec_dot_type((ggml_type)config_.gate_type), GGML_TYPE_F32,
-                GGML_PREC_DEFAULT);
+                KT_LLAMAFILE_DEFAULT_PRECISION);
             if (ok == false) [[unlikely]] {
               throw std::runtime_error("llamafile not supported");
             }
@@ -529,7 +529,7 @@ class LLAMA_MOE_TP {
                 config_.hidden_size / ggml_blck_size((ggml_type)config_.up_type), up_output_ptr, config_.m_block, 0, 1,
                 GGML_TASK_TYPE_COMPUTE, (ggml_type)config_.up_type,
                 kt_effective_vec_dot_type((ggml_type)config_.up_type), GGML_TYPE_F32,
-                GGML_PREC_DEFAULT);
+                KT_LLAMAFILE_DEFAULT_PRECISION);
             if (ok == false) [[unlikely]] {
               throw std::runtime_error("llamafile up projection not supported");
             }
@@ -599,7 +599,7 @@ class LLAMA_MOE_TP {
                 s_down_input_[expert_idx], config_.intermediate_size / ggml_blck_size((ggml_type)config_.down_type),
                 down_output_ptr, config_.m_block, 0, 1, GGML_TASK_TYPE_COMPUTE, (ggml_type)config_.down_type,
                 kt_effective_vec_dot_type((ggml_type)config_.down_type), GGML_TYPE_F32,
-                GGML_PREC_DEFAULT);
+                KT_LLAMAFILE_DEFAULT_PRECISION);
             if (ok == false) [[unlikely]] {
               throw std::runtime_error("llamafile down projection not supported");
             }
@@ -812,7 +812,7 @@ class LLAMA_MOE_TP {
               config_.hidden_size / ggml_blck_size((ggml_type)config_.gate_type), gate_output_ptr,
               config_.intermediate_size, 0, 1, GGML_TASK_TYPE_COMPUTE, (ggml_type)config_.gate_type,
               kt_effective_vec_dot_type((ggml_type)config_.gate_type), GGML_TYPE_F32,
-              GGML_PREC_DEFAULT);
+              KT_LLAMAFILE_DEFAULT_PRECISION);
           if (ok == false) [[unlikely]] {
             throw std::runtime_error("llamafile gate projection not supported");
           }
@@ -829,7 +829,7 @@ class LLAMA_MOE_TP {
               up_proj_ptr, config_.hidden_size / ggml_blck_size((ggml_type)config_.up_type), up_input_ptr,
               config_.hidden_size / ggml_blck_size((ggml_type)config_.up_type), up_output_ptr,
               config_.intermediate_size, 0, 1, GGML_TASK_TYPE_COMPUTE, (ggml_type)config_.up_type,
-              kt_effective_vec_dot_type((ggml_type)config_.up_type), GGML_TYPE_F32, GGML_PREC_DEFAULT);
+              kt_effective_vec_dot_type((ggml_type)config_.up_type), GGML_TYPE_F32, KT_LLAMAFILE_DEFAULT_PRECISION);
           if (ok == false) [[unlikely]] {
             throw std::runtime_error("llamafile up projection not supported");
           }
@@ -888,7 +888,7 @@ class LLAMA_MOE_TP {
               config_.intermediate_size / ggml_blck_size((ggml_type)config_.down_type), down_output_ptr,
               config_.hidden_size, 0, 1, GGML_TASK_TYPE_COMPUTE, (ggml_type)config_.down_type,
               kt_effective_vec_dot_type((ggml_type)config_.down_type), GGML_TYPE_F32,
-              GGML_PREC_DEFAULT);
+              KT_LLAMAFILE_DEFAULT_PRECISION);
           if (ok == false) [[unlikely]] {
             throw std::runtime_error("llamafile down projection not supported");
           }

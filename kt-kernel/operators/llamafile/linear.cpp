@@ -61,7 +61,7 @@ void Linear::forward_many(int qlen, const void* input, void* output, WorkerPool*
                         config_.input_size / ggml_blck_size(config_.proj_type), proj_output_ptr, config_.output_size, 0,
                         1, GGML_TASK_TYPE_COMPUTE, config_.proj_type,
                         ggml_internal_get_type_traits(config_.proj_type).vec_dot_type, GGML_TYPE_F32,
-                        GGML_PREC_DEFAULT);
+                        KT_LLAMAFILE_DEFAULT_PRECISION);
         if (config_.stride % ggml_blck_size(config_.hidden_type) == 0) {
           for (int i = 0; i < qlen; i++) {
             float* output_fp32_ptr = proj_output_ + i * config_.output_size + ith * config_.stride;

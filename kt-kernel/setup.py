@@ -38,6 +38,7 @@ Environment knobs (export before running pip install .):
 
 GPU/NPU backends:
   CPUINFER_USE_CUDA=0/1           -DKTRANSFORMERS_USE_CUDA
+  CPUINFER_CUDA_ARCHS=86;89       Override CMake's default CUDA architectures
   CPUINFER_USE_SYCL=0/1           -DKTRANSFORMERS_USE_SYCL (GPTQ INT4 MoE)
   CPUINFER_USE_ROCM=0/1           -DKTRANSFORMERS_USE_ROCM
   CPUINFER_USE_MUSA=0/1           -DKTRANSFORMERS_USE_MUSA
@@ -611,9 +612,6 @@ class CMakeBuild(build_ext):
                     return str(root)
             return None
 
-        # Note: We no longer set CMAKE_CUDA_ARCHITECTURES by default.
-        # If users want to specify CUDA archs, they can set env CPUINFER_CUDA_ARCHS
-        # (e.g. "89" or "86;89") or pass it via CMAKE_ARGS.
         auto_moe_kernel_ = False
         # Normalize CPUINFER_USE_CUDA: if unset, auto-detect; otherwise respect truthy/falsey values
         cuda_env = _env_get_bool("CPUINFER_USE_CUDA", None)
@@ -821,8 +819,7 @@ class CMakeBuild(build_ext):
                 hostcxx = os.environ["CUDAHOSTCXX"]
                 cmake_args.append(f"-DCMAKE_CUDA_HOST_COMPILER={hostcxx}")
                 print(f"-- Using CUDA host compiler from CUDAHOSTCXX: {hostcxx}")
-            # Set CUDA architectures (default: Ampere/Ada/Hopper)
-            archs_env = os.environ.get("CPUINFER_CUDA_ARCHS", "80;86;89;90").strip()
+            archs_env = os.environ.get("CPUINFER_CUDA_ARCHS", "").strip()
             if archs_env and not any("CMAKE_CUDA_ARCHITECTURES" in a for a in cmake_args):
                 cmake_args.append(f"-DCMAKE_CUDA_ARCHITECTURES={archs_env}")
                 print(f"-- Set CUDA architectures: {archs_env}")

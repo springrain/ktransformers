@@ -8,9 +8,7 @@ SM120 prefill 页拆分修复已合入本仓库，本文只迁移启动参数与
 ## 硬件要求
 
 - **GPU**：4× NVIDIA RTX PRO 6000 Blackwell（96GB，SM120），无需 NVLink
-- **内存**：建议 ≥ 256 GB。FP8 Engram 表（约 189 GiB）通过
-  `SGLANG_ENABLE_DSV41_ENGRAM_HOST_TABLE` 放置在主机内存；shared 布局下
-  四个 TP rank 共享一份物理拷贝。
+- **内存**：建议 ≥ 256 GB。`--engram-config` 将 FP8 Engram 表（约 189 GiB）放在主机内存，四个 TP rank 在同一节点共享一份物理拷贝。
 - **存储**： checkpoint 约 510 GB。
 
 模型：`deepseek-ai/DeepSeek-V4.1-Flash`，已验证的上游 revision 为
@@ -19,13 +17,11 @@ SM120 prefill 页拆分修复已合入本仓库，本文只迁移启动参数与
 ## 启动
 
 ```bash
-export SGLANG_ENABLE_DSV41_ENGRAM_HOST_TABLE=1
-export SGLANG_DSV41_ENGRAM_HOST_TABLE_LAYOUT=shared   # 默认值，四卡共享一份
-
 python -m sglang.launch_server \
   --model-path /path/to/DeepSeek-V4.1-Flash \
   --served-model-name deepseek-v4.1-flash \
   --trust-remote-code \
+  --engram-config '{"placement":"cpu","replication":"per_node"}' \
   --load-format safetensors \
   --tp 4 \
   --ep-size 4 \

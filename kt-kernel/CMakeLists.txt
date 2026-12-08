@@ -581,18 +581,25 @@ if(KTRANSFORMERS_USE_CUDA)
     else()
         message(FATAL_ERROR "KTRANSFORMERS_USE_CUDA=ON but CUDA compiler not found")
     endif()
+
+    # Remember whether the caller provided a target before CMake initializes its default.
+    set(_KT_USE_DEFAULT_CUDA_ARCHITECTURES OFF)
+    if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES AND "$ENV{CUDAARCHS}" STREQUAL "")
+        set(_KT_USE_DEFAULT_CUDA_ARCHITECTURES ON)
+    endif()
     message(STATUS "enabling CUDA")
     enable_language(CUDA)
     add_compile_definitions(KTRANSFORMERS_USE_CUDA=1)
 
-    # Set default CUDA architectures if not specified
-    # Target: SM 80/86 (Ampere), 89 (Ada), 90 (Hopper)
-    if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
-        set(CMAKE_CUDA_ARCHITECTURES "80;86;89;90" CACHE STRING "CUDA architectures" FORCE)
-        message(STATUS "CUDA architectures (default): ${CMAKE_CUDA_ARCHITECTURES}")
-    else()
-        message(STATUS "CUDA architectures (user): ${CMAKE_CUDA_ARCHITECTURES}")
+    if(_KT_USE_DEFAULT_CUDA_ARCHITECTURES)
+        set(_kt_cuda_architectures 80 86 89 90)
+        if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA" AND
+           CMAKE_CUDA_COMPILER_VERSION VERSION_GREATER_EQUAL "12.8")
+            list(APPEND _kt_cuda_architectures 120)
+        endif()
+        set(CMAKE_CUDA_ARCHITECTURES "${_kt_cuda_architectures}" CACHE STRING "CUDA architectures" FORCE)
     endif()
+    message(STATUS "CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
 
     # Optimization flags
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -O3 --use_fast_math")

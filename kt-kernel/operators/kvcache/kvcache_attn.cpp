@@ -659,7 +659,8 @@ void KVCache::calculate_block_similarity_layer_(const uint16_t* q_in_data, int b
                           config_.anchor_num * config_.q_head_num * config_.head_dim,
                   config_.q_head_num * config_.head_dim, avg_q_fp16[batch_id].data(),
                   config_.q_head_num * config_.head_dim, block_similar_[batch_id].data() + init_block_num, block_num,
-                  ith, nth, GGML_TASK_TYPE_COMPUTE, GGML_TYPE_F16, GGML_TYPE_F16, GGML_TYPE_F32, GGML_PREC_DEFAULT);
+                  ith, nth, GGML_TASK_TYPE_COMPUTE, GGML_TYPE_F16, GGML_TYPE_F16, GGML_TYPE_F32,
+                  KT_LLAMAFILE_DEFAULT_PRECISION);
               if (!ok) {
                 printf("llamafile_sgemm failed\n");
               }
@@ -678,7 +679,7 @@ void KVCache::calculate_block_similarity_layer_(const uint16_t* q_in_data, int b
                           config_.anchor_num * config_.q_head_num * config_.head_dim,
                   config_.q_head_num * config_.head_dim, avg_q_fp16[batch_id].data(),
                   config_.q_head_num * config_.head_dim, block_similar_[batch_id].data() + block_id, 1, 0, 1,
-                  GGML_TASK_TYPE_COMPUTE, GGML_TYPE_F16, GGML_TYPE_F16, GGML_TYPE_F32, GGML_PREC_DEFAULT);
+                  GGML_TASK_TYPE_COMPUTE, GGML_TYPE_F16, GGML_TYPE_F16, GGML_TYPE_F32, KT_LLAMAFILE_DEFAULT_PRECISION);
               if (!ok) {
                 printf("llamafile_sgemm failed\n");
               }
@@ -1652,11 +1653,11 @@ void KVCache::attn_with_kvcache_one_block_(int head_dim, int bsz,
 
       llamafile_sgemm(past_kv_len, bsz, head_dim, (ggml_fp16_t*)k_cache_with_rope_fp16, head_dim, (ggml_fp16_t*)q,
                       head_dim, attn_score, past_kv_len, 0, 1, GGML_TASK_TYPE_COMPUTE, k_type, GGML_TYPE_F16,
-                      GGML_TYPE_F32, GGML_PREC_DEFAULT);
+                      GGML_TYPE_F32, KT_LLAMAFILE_DEFAULT_PRECISION);
     } else {
       bool ok = llamafile_sgemm(past_kv_len, bsz, head_dim, (ggml_fp16_t*)k_cache, head_dim, (ggml_fp16_t*)q, head_dim,
                                 attn_score, past_kv_len, 0, 1, GGML_TASK_TYPE_COMPUTE, k_type, GGML_TYPE_F16,
-                                GGML_TYPE_F32, GGML_PREC_DEFAULT);
+                                GGML_TYPE_F32, KT_LLAMAFILE_DEFAULT_PRECISION);
 
       if (!ok) {
         printf("llamafile_sgemm failed\n");
@@ -1711,7 +1712,7 @@ void KVCache::attn_with_kvcache_one_block_(int head_dim, int bsz,
     assert(num_v_anchor == 0);
     bool ok = llamafile_sgemm(head_dim, bsz, past_kv_len, (ggml_fp16_t*)v_cache, past_kv_len,
                               (ggml_fp16_t*)attn_score_fp16, past_kv_len, sum, head_dim, 0, 1, GGML_TASK_TYPE_COMPUTE,
-                              v_type, GGML_TYPE_F16, GGML_TYPE_F32, GGML_PREC_DEFAULT);
+                              v_type, GGML_TYPE_F16, GGML_TYPE_F32, KT_LLAMAFILE_DEFAULT_PRECISION);
     if (!ok) {
       printf("llamafile_sgemm failed\n");
     }
@@ -1782,11 +1783,11 @@ void KVCache::attn_with_kvcache_one_block_(int head_dim, int bsz,
 
       llamafile_sgemm(past_kv_len, bsz, head_dim / 32, (block_q4_0*)k_cache_with_rope_q4, head_dim / 32, (block_q8_0*)q,
                       head_dim / 32, attn_score, past_kv_len, 0, 1, GGML_TASK_TYPE_COMPUTE, k_type, GGML_TYPE_Q8_0,
-                      GGML_TYPE_F32, GGML_PREC_DEFAULT);
+                      GGML_TYPE_F32, KT_LLAMAFILE_DEFAULT_PRECISION);
     } else {
       llamafile_sgemm(past_kv_len, bsz, head_dim / 32, (block_q4_0*)k_cache, head_dim / 32, (block_q8_0*)q,
                       head_dim / 32, attn_score, past_kv_len, 0, 1, GGML_TASK_TYPE_COMPUTE, k_type, GGML_TYPE_Q8_0,
-                      GGML_TYPE_F32, GGML_PREC_DEFAULT);
+                                GGML_TYPE_F32, KT_LLAMAFILE_DEFAULT_PRECISION);
     }
 
     // attn = attn * scale
@@ -1831,7 +1832,7 @@ void KVCache::attn_with_kvcache_one_block_(int head_dim, int bsz,
     assert(num_v_anchor == 0);
     llamafile_sgemm(head_dim, bsz, past_kv_len / 32, (block_q4_0*)v_cache, past_kv_len / 32, attn_q8_0,
                     past_kv_len / 32, sum, head_dim, 0, 1, GGML_TASK_TYPE_COMPUTE, v_type, GGML_TYPE_Q8_0,
-                    GGML_TYPE_F32, GGML_PREC_DEFAULT);
+                    GGML_TYPE_F32, KT_LLAMAFILE_DEFAULT_PRECISION);
 
     quantize_row_q8_0(sum, (block_q8_0*)output, bsz * head_dim);
   }

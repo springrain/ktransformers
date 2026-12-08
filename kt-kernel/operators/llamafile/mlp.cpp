@@ -97,7 +97,7 @@ void MLP::forward_many(int qlen, const void* input, void* output, WorkerPool* ba
                         config_.hidden_size / ggml_blck_size(config_.gate_type), gate_output_ptr,
                         config_.intermediate_size, 0, 1, GGML_TASK_TYPE_COMPUTE, config_.gate_type,
                         ggml_internal_get_type_traits(config_.gate_type).vec_dot_type, GGML_TYPE_F32,
-                        GGML_PREC_DEFAULT);
+                        KT_LLAMAFILE_DEFAULT_PRECISION);
         void* up_proj_ptr = (uint8_t*)up_proj_ + ith * config_.stride * config_.hidden_size *
                                                      ggml_type_size(config_.up_type) / ggml_blck_size(config_.up_type);
         float* up_output_ptr = up_output_ + ith * config_.stride;
@@ -105,7 +105,8 @@ void MLP::forward_many(int qlen, const void* input, void* output, WorkerPool* ba
                         config_.hidden_size / ggml_blck_size(config_.up_type), up_input_ptr,
                         config_.hidden_size / ggml_blck_size(config_.up_type), up_output_ptr, config_.intermediate_size,
                         0, 1, GGML_TASK_TYPE_COMPUTE, config_.up_type,
-                        ggml_internal_get_type_traits(config_.up_type).vec_dot_type, GGML_TYPE_F32, GGML_PREC_DEFAULT);
+                        ggml_internal_get_type_traits(config_.up_type).vec_dot_type, GGML_TYPE_F32,
+                        KT_LLAMAFILE_DEFAULT_PRECISION);
         for (int i = 0; i < qlen; i++) {
           for (int j = ith * config_.stride; j < (ith + 1) * config_.stride; j++) {
             intermediate_fp32_[i * config_.intermediate_size + j] =
@@ -144,7 +145,7 @@ void MLP::forward_many(int qlen, const void* input, void* output, WorkerPool* ba
                         config_.intermediate_size / ggml_blck_size(config_.down_type), down_output_ptr,
                         config_.hidden_size, 0, 1, GGML_TASK_TYPE_COMPUTE, config_.down_type,
                         ggml_internal_get_type_traits(config_.down_type).vec_dot_type, GGML_TYPE_F32,
-                        GGML_PREC_DEFAULT);
+                        KT_LLAMAFILE_DEFAULT_PRECISION);
         if (config_.stride % ggml_blck_size(config_.hidden_type) == 0) {
           for (int i = 0; i < qlen; i++) {
             float* output_fp32_ptr = down_output_ + i * config_.hidden_size + ith * config_.stride;

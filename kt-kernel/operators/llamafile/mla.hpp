@@ -38,13 +38,13 @@
 //                     QUANT_BLCK_COUNT((k), VEC_DOT_TYPE((a_type))), offset_pointer((c), (c_col) * (m) *
 //                     sizeof(float)), \
 //                     (k), 0, 1, GGML_TASK_TYPE_COMPUTE, (a_type), VEC_DOT_TYPE((a_type)), GGML_TYPE_F32, \
-//                     GGML_PREC_DEFAULT); \
+//                     KT_LLAMAFILE_DEFAULT_PRECISION); \
 //   } while (0)
 
 // #define LLAMAFILE_SGEMM_MATMUL_F32(m, n, k, a, lda, b, ldb, c, ldc) \
 //   do { \
 //     llamafile_sgemm((m), (n), (k), (a), (lda), (b), (ldb), (c), (ldc), 0, 1, GGML_TASK_TYPE_COMPUTE, GGML_TYPE_F32, \
-//                     GGML_TYPE_F32, GGML_TYPE_F32, GGML_PREC_DEFAULT); \
+//                     GGML_TYPE_F32, GGML_TYPE_F32, KT_LLAMAFILE_DEFAULT_PRECISION); \
 //   } while (0)
 
 // // bool decide_absorb(size_t a,int a_type,size_t b,int b_type,size_t c,int c_type,size_t d,int d_type){

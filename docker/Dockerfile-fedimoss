@@ -1,4 +1,4 @@
-### docker build -t fedimoss/kt-sglang:v0.5.23 -f docker/Dockerfile-fedimoss .
+### docker build -t fedimoss/kt-sglang:v1.0.0 -f docker/Dockerfile-fedimoss .
 
 ### 多线程加载模型
 ### --model-loader-extra-config '{"enable_multithread_load":true,"num_threads":2}'
@@ -31,6 +31,7 @@ RUN sed -i 's@http://ports.ubuntu.com/ubuntu-ports@https://mirrors.tuna.tsinghua
 # 1. 安装 Python 3.12 及其开发工具
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
+    cmake \
     curl \
     numactl \
     git \
@@ -97,6 +98,8 @@ RUN mkdir -p $CARGO_HOME && \
 
 COPY ./ /workspace/ktransformers
 
+# FlashInfer JIT 在容器运行时也需要镜像自带的 CUDA Toolkit。
+ENV CUDA_HOME=/usr/local/cuda
 
 # 如果 install.sh 在里面, 给执行权限并运行
 ## https://github.com/NVIDIA/nccl/issues/2353   多卡卡死!!!

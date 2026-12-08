@@ -12,6 +12,9 @@ extern "C" {
 
 struct ggml_tensor;
 
+// Zero leaves precision selection to the kernel, as in both GGML precision APIs.
+enum { KT_LLAMAFILE_DEFAULT_PRECISION = 0 };
+
 enum kt_ggml_task_type {
     KT_GGML_TASK_TYPE_INIT = 0,
     KT_GGML_TASK_TYPE_COMPUTE,

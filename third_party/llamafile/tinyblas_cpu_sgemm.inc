@@ -351,7 +351,7 @@ bool llamafile_sgemm_impl(long m, long n, long k, const void* A, long lda, const
  *
  *     llamafile_sgemm(m, n, k, A, lda, B, ldb, C, ldc, 0, 1,
  *                     GGML_TYPE_F32, GGML_TYPE_F32, GGML_TYPE_F32,
- *                     GGML_PREC_DEFAULT);
+ *                     KT_LLAMAFILE_DEFAULT_PRECISION);
  *
  * @param m is rows in `A` and `C`
  * @param n is cols in `B` and `C`
